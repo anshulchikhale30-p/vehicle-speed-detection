@@ -1,0 +1,27 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+.env
+
+# IDE
+.vscode/
+
+# Video files
+*.mp4
+*.avi
+*.mov
+
+# Generated outputs
+uploads/
+outputs/
+reports/
+
+# Model weights
+*.pt
+*.onnx
+
+# OS
+.DS_Store
+Thumbs.db
