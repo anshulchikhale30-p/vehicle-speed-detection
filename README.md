@@ -1,62 +1,115 @@
-# Vehicle Speed Detection System (Recorded Video)
+# AI Vehicle Speed Detection System
 
-This project detects vehicles in a recorded video and shows **live speed detection** using a **two-line calibration method**.
+A Python-based computer vision project that detects, tracks, and estimates vehicle speed from **recorded traffic video**.
+
+It uses **YOLO** for vehicle detection, **ByteTrack** for multi-object tracking, and a **two-line calibration method** to calculate speed in **km/h**. The app includes a Streamlit dashboard for manual calibration and live speed visualization.
+
+## Demo
+
+![Demo Frame](assets/demo_frame.jpg)
+
+![Demo GIF](assets/demo.gif)
 
 ## Features
-- Recorded video input (MP4 etc.)
-- Vehicle detection with **YOLO** (Ultralytics)
-- Multi-object tracking with **ByteTrack**
-- Manual calibration through a **Streamlit dashboard**
-- **2 roads supported (4 lines total: START/END for Road 1 and Road 2)**
-- Opposite road directions supported (set A->B in each road's travel direction)
-- **Live playback with real-time detection and speed (km/h) shown on vehicles**
-- ON/OFF detection control + Stop button
-- Output:
-  - CSV speed report (saved periodically)
 
-## Project files
-- `app.py` - Streamlit dashboard (calibration + run + downloads)
-- `speed_detector.py` - detection/tracking/speed calculation logic
-- `requirements.txt` - Python dependencies
-- `outputs/` - generated videos and CSV reports (created automatically)
+- **Recorded video input** (MP4 and other common formats)
+- **Vehicle detection** using Ultralytics YOLO
+- **Vehicle tracking** using ByteTrack (stable IDs across frames)
+- **Live dashboard** built with Streamlit
+- **Manual calibration** on the video preview
+- **Two-road support** (4 lines total: START/END for Road 1 and Road 2)
+- **Independent ROI per road** to avoid cross-road triggering
+- **Opposite-direction support** (set A→B direction per road)
+- **Live speed display (km/h)** on detected vehicles
+- **CSV speed report export** (saved periodically during processing)
 
-## Setup (Windows / Python)
-1. Install dependencies:
+## How It Works
+
+1. **Detect vehicles** in each frame (car, motorcycle, bus, truck).
+2. **Track vehicles** across frames using ByteTrack.
+3. **Calibrate real-world distance** using two lines (START and END) for each road.
+4. **Measure time** taken by a vehicle to travel from START (A) to END (B).
+5. **Calculate speed**:
+
+   `Speed = Distance / Time` (converted to km/h)
+
+The system also shows a live speed estimate after a vehicle crosses the START line.
+
+## Tech Stack
+
+- **Python**
+- **OpenCV** – video/frame processing
+- **Ultralytics YOLO** – object detection
+- **ByteTrack** – object tracking
+- **Streamlit** – dashboard UI
+- **NumPy / Pandas** – calculations and CSV reporting
+
+## Project Structure
+
+```text
+.
+├── app.py                # Streamlit dashboard (calibration + live detection)
+├── speed_detector.py     # Detection, tracking, ROI/line logic, speed calculation
+├── requirements.txt      # Python dependencies
+├── README.md
+├── assets/               # Demo screenshot/GIF
+└── outputs/              # Generated CSV reports (created at runtime)
+```
+
+## Setup
+
+### 1. Install dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-2. Run the dashboard:
+### 2. Run the app
 
 ```bash
 streamlit run app.py
 ```
 
-## How to use
-1. Open the dashboard in your browser.
-2. Select the video (or upload one).
-3. Set **Road 1** and **Road 2** START (A) / END (B) lines on the calibration frame.
-   - For opposite-direction roads, set A->B according to each road's vehicle direction.
-4. Enter the real distance (meters) for each road.
-5. Turn **Detection ON/OFF** ON.
-6. Click **Start live detection**.
-7. Watch live playback with real-time speed shown on vehicles.
-8. Click **Stop detection** to stop early (CSV is saved periodically).
-9. Download the CSV report.
+## Usage
 
-## Calibration notes (important)
-- The two lines on screen are only useful if the **real-world distance** between them is correct.
-- Measure the distance using road markings or a known site measurement.
-- Place lines on a straight section of road where vehicles pass clearly.
-- Use a fixed camera video for better accuracy.
-- Make sure vehicles cross **line A first**, then **line B**.
+1. Open the Streamlit dashboard in your browser.
+2. Select a recorded video (or upload one).
+3. Calibrate **Road 1** and **Road 2**:
+   - Drag START/END line endpoints on the video preview
+   - Adjust each road ROI polygon
+   - Set the real-world distance (meters) for each road
+4. Turn **Detection ON/OFF** to ON.
+5. Click **Start live detection**.
+6. View live vehicle IDs and speeds on the video.
+7. Download the CSV report from the dashboard (CSV is also saved periodically in `outputs/`).
 
-## How speed is calculated
-- The system records the frame when a tracked vehicle crosses line A and line B.
-- Time = (frame difference) / FPS
-- Speed = distance / time (converted to km/h)
+## Calibration Notes
 
-## Notes
-- On the first run, Ultralytics may download the selected YOLO model weights automatically.
-- Accuracy depends mainly on calibration quality, camera angle, and tracking quality.
+- Speed accuracy depends heavily on **correct real-world distance** calibration.
+- Place START/END lines on a straight road section where vehicles are clearly visible.
+- Set A→B according to the **actual travel direction** of each road.
+- Keep the camera fixed for better results.
+- Use road markings or known site measurements for distance calibration.
+
+## Output
+
+- **Live dashboard preview** with vehicle boxes, IDs, and speed (km/h)
+- **CSV report** containing measured speed events
+
+## Limitations
+
+- Accuracy can drop with poor camera angle, occlusion, or incorrect calibration.
+- Perspective distortion affects pixel-to-distance estimation (manual calibration is required).
+- Performance depends on hardware and selected YOLO model size.
+
+## Future Improvements
+
+- Perspective (homography) calibration for higher accuracy
+- Lane-wise analytics and vehicle counting
+- Speed violation alerts
+- Better automatic calibration using known road markings
+
+## Repository
+
+https://github.com/anshulchikhale30-p/vehicle-speed-detection
+
